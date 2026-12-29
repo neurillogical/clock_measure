@@ -1,7 +1,21 @@
 import math
+import polars as pl
 from PIL import Image, ImageDraw
 from pathlib import Path
 
+
+SAMPLES = [
+    {"radius": 150, "offset_x": 0, "offset_y": 0, "score":1},
+    {"radius": 60, "offset_x": 80, "offset_y": -50, "score":2},
+    {"radius": 140, "offset_x": 0, "offset_y": 0, "score": 3},
+    {"radius": 130, "offset_x": 40, "offset_y": 0, "score": 4},
+    {"radius": 120, "offset_x": 0, "offset_y": -45, "score": 5},
+    {"radius": 110, "offset_x": -50, "offset_y": 30, "score": 1},
+    {"radius": 100, "offset_x": 60, "offset_y": 60, "score": 2},
+    {"radius": 85, "offset_x": -80, "offset_y": 0, "score": 3},
+    {"radius": 70, "offset_x": 0, "offset_y": 100, "score": 4},
+    {"radius": 45, "offset_x": -110, "offset_y": 90, "score": 5},
+]
 
 def angle_to_pos(center, angle, distance) -> tuple:
     rad_angle = math.radians(angle)
@@ -30,8 +44,16 @@ def draw_clock(size=400, radius=150, offset=(0, 0), hour=11, minute=10):
     draw.line((center, angle_to_pos(center, minute_angle, minute_length)), fill=0, width=4)
     return clock
 
+def make_samples():
+    Path("samples").mkdir(exist_ok=True)
+
+    rows = []
+    for i, sample in enumerate(SAMPLES, start=1):
+        filename = f"clock_{i:02d}.png"
+        img = draw_clock(radius=sample["radius"], offset=(sample["offset_x"], sample["offset_y"]))
+        img.save(f"samples/{filename}")
+        rows.append({"filename": filename, **sample})
+    pl.DataFrame(rows).write_csv("samples/samples.csv")
 
 if __name__ == "__main__":
-    Path("samples").mkdir(exist_ok=True)
-    img = draw_clock(offset=(0, 40))
-    img.save("samples/test.png")
+    make_samples()
