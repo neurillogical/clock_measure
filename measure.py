@@ -4,6 +4,8 @@ from PIL import Image
 from pathlib import Path
 
 
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".tif", ".tiff")
+
 def load_ink(path):
     img = Image.open(path).convert("L")
     img_array = np.array(img)
@@ -48,10 +50,11 @@ def measure(ink):
 
 def measure_folder(folder):
     rows = []
-    for path in sorted(Path(folder).glob("*.png")):
-        load = load_ink(path)
-        measured = measure(load)
-        rows.append({"filename": path.name, **measured})
+    for path in sorted(Path(folder).iterdir()):
+        if path.suffix.lower() in IMAGE_TYPES:
+            ink = load_ink(path)
+            measured = measure(ink)
+            rows.append({"filename": path.name, **measured})
     return pl.DataFrame(rows)
 
 if __name__ == "__main__":
